@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>とけるおと｜写真が溶けて、曲になる</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; worker-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="写真や動画、指で描いた絵が、五線譜の上で溶けて音符になり、曲になって鳴ります。登録もインストールもいりません。写真はどこにも送りません。">
+<link rel="canonical" href="https://tokeruoto.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="とけるおと">
+<meta property="og:title" content="とけるおと｜写真が溶けて、曲になる">
+<meta property="og:description" content="写真や動画、指で描いた絵が、五線譜の上で溶けて音符になり、曲になって鳴ります。登録もインストールもいりません。写真はどこにも送りません。">
+<meta property="og:url" content="https://tokeruoto.github.io/">
+<meta property="og:image" content="https://tokeruoto.github.io/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="金魚の絵が、五線譜の上で音符に溶けていくところ">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192" type="image/png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#ffae9c"><meta name="theme-color" media="(prefers-color-scheme:dark)" content="#4b1e16">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=73131872">
+</head>
+<body data-mode="edit">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="i-erase" viewBox="0 0 24 24"><path d="M9 19.5h11M5.2 15.8l8.9-9.3a1.8 1.8 0 0 1 2.6 0l2.9 2.9a1.8 1.8 0 0 1 0 2.6L12.300 19.500H9.200l-4-3.700z M9.500 11.500l5.300 5.200" /></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8.500 5L4.500 9l4 4M5 9h9a5 5 0 0 1 0 10h-3"/></symbol>
+<symbol id="i-blank" viewBox="0 0 24 24"><path d="M6 3.500h8.500L18.500 7.500V20.500H6zM14 3.500V8h4.500"/></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M3.500 5.500h17v13h-17zM4 16.500l5-5 4 4 2.500-2.500 4.500 4.500"/><circle cx="15.500" cy="9.500" r="1.400"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.500 8h4l1.800-2.500h5.400L16.500 8h4v11h-17z"/><circle cx="12" cy="13.200" r="3.400"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M9.500 5.500L16 12l-6.500 6.500"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></symbol>
+<symbol id="i-rack" viewBox="0 0 24 24"><path d="M3.500 20.500h17M5 17.500V5.500h3.600v12zM11 17.500V3.500h3.600v14zM17 17.500l-.1-10h2.800l.1 10z"/></symbol>
+<symbol id="i-about" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11.300v5M12 7.800v.1"/></symbol>
+</defs></svg>
+<div id="app">
+  <claude-header><h1><button id="who" aria-haspopup="dialog" aria-label="とけるおと。このアプリについて">とけるおと<svg><use href="#i-about"/></svg></button></h1><p id="info"></p><div id="layers" role="radiogroup" aria-label="音色を選ぶ絵"></div><button id="wipe" class="over">楽譜を消す</button><button id="cancel" class="over">楽譜に戻る</button><div id="strip" role="radiogroup" aria-label="つなぐ写真"></div><button id="more" hidden></button><button id="unplay" hidden>弾いた音を消す</button><button id="rack" hidden aria-label="作った曲の棚"><svg><use href="#i-rack"/></svg><span>棚</span></button><nav id="pager" aria-label="ページ"><button id="prev" aria-label="前のページ"><svg><use href="#i-back"/></svg></button><span id="where"></span><button id="next" aria-label="次のページ"><svg><use href="#i-next"/></svg></button></nav></claude-header>
+  <main id="stage">
+    <canvas id="c" tabindex="0" aria-label="五線譜。指やマウスで絵を描けます。楽譜になったあとは、なぞった音符が鳴ります"></canvas>
+    <button id="skip">とばす</button>
+    <div id="order" class="pop" hidden><button id="toleft"><svg><use href="#i-back"/></svg>前へ</button><button id="toright">後ろへ<svg><use href="#i-next"/></svg></button><button id="out">外す</button></div>
+    <p id="tip" role="status"></p>
+  </main>
+  <footer id="dock">
+    <section id="edit" aria-label="絵を用意する">
+      <div class="row" id="colors" role="radiogroup" aria-label="色"></div>
+      <div class="row tools">
+        <button id="size"><svg viewBox="0 0 24 24"><circle id="dot" cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></svg>太さ</button>
+        <button id="erase" aria-pressed="false"><svg><use href="#i-erase"/></svg>消しゴム</button>
+        <button id="undo"><svg><use href="#i-undo"/></svg>戻す</button>
+        <button id="blank"><svg><use href="#i-blank"/></svg>白紙</button>
+      </div>
+      <div class="row main">
+        <button id="photo"><svg><use href="#i-photo"/></svg>写真・動画</button>
+        <button id="camera" aria-expanded="false" aria-controls="shoot"><svg><use href="#i-cam"/></svg>カメラ</button>
+        <button id="sample">見本</button>
+        <button id="melt" class="go">溶かす</button>
+        <div id="shoot" hidden><button id="takephoto">写真を撮る</button><button id="takevideo">動画を撮る</button><button id="stuck">カメラが開かないときは</button><p><b>このアプリの中では、カメラを直接開けません。</b>先にスマホのカメラで撮ってから、選んでください。</p><button id="shot">撮ったものを選ぶ</button><button id="link">リンクをコピー</button><p id="hint"></p></div>
+      </div>
+      <input id="file" type="file" accept="image/*,video/*" hidden><input id="plus" type="file" accept="image/*" multiple hidden><input id="snap" type="file" accept="image/*" capture="environment" hidden><input id="reel" type="file" accept="video/*" capture="environment" hidden>
+    </section>
+    <section id="score" aria-label="演奏する">
+      <div class="row" id="sets" role="radiogroup" aria-label="音色"></div>
+      <div class="row">
+        <label class="slide"><span>速さ</span><input id="speed" type="range" min="50" max="160" value="100"></label>
+        <label class="slide"><span>厚み</span><input id="thick" type="range" min="0" max="100" value="50"></label>
+        <button id="backing" aria-pressed="true">伴奏あり</button>
+      </div>
+      <div class="row main">
+        <button id="back"><svg><use href="#i-back"/></svg>絵に戻る</button>
+        <button id="stack">重ねる</button>
+        <button id="make" class="metal">曲にする</button>
+        <button id="play" class="go">再生</button>
+        <div id="spans" class="pop" hidden><p>どのくらいの長さにしますか</p><button value="30"><b>30秒</b>着信音・SNSに</button><button value="60"><b>1分</b>いつもの長さ</button><button value="120"><b>2分</b>じっくり聴く</button></div>
+      </div>
+    </section>
+    <section id="moment" aria-label="この瞬間の曲">
+      <div class="row" id="looks" role="radiogroup" aria-label="金属の種類"></div>
+      <div class="swap">
+        <div class="row live" id="parts" aria-hidden="true"><i>始まり</i><i>歌</i><i>寄り道</i><i>山場</i><i>終わり</i></div>
+        <div class="row done" id="saves"><button id="video">動画を保存</button><button id="mp3">音を保存</button><button id="still">絵を保存</button><button id="how">保存は、ブラウザで開くと使えます<u>開き方</u></button></div>
+      </div>
+      <div class="swap">
+        <div class="row main live"><button id="quit">やめる</button></div>
+        <div class="row main done"><button id="home"><svg><use href="#i-back"/></svg>楽譜に戻る</button><button id="replay" class="go">もう一度聴く</button></div>
+      </div>
+    </section>
+  </footer>
+</div>
+<dialog id="shelf" aria-label="作った曲の棚"><header><h2>作った曲</h2><span id="count" role="status"></span><button id="tidy">曲を消す</button><button id="shut">閉じる</button></header><div id="cards"></div><p id="note" hidden><span>棚は、いま使っている機器の中だけにあります。</span><span>ブラウザのデータを消すと、いっしょに消えます。</span><span>大事な曲は、動画か音で保存してください</span></p><p id="empty">まだ曲がありません。<span>「曲にする」を押すと、ここに並びます</span></p></dialog>
+<dialog id="about" class="card" aria-label="このアプリについて">
+  <h2>とけるおと</h2>
+  <p>絵や写真、動画が、五線譜の上で溶けて音符になり、曲になって鳴ります。</p>
+  <h3>写真は、どこにも送りません</h3><p>選んだ写真や動画、描いた絵は、お使いの機器の中だけで音に変えています。作った人にも見えません。</p>
+  <h3>作った曲は、自由に使えます</h3><p>SNSへの投稿、動画のBGM、お店で流すなど、断りなしに、無料で使えます。ほかの人が撮った写真や動画を使うときは、その人の許しをもらってください。</p>
+  <h3>棚の曲は、この機器の中だけにあります</h3><p>しばらく開かないと、消えることがあります。大事な曲は、動画か音で保存してください。消えた曲は、元に戻せません。</p>
+  <button id="again">使い方をもう一度見る</button>
+  <details><summary>使っている素材</summary><p class="small">楽器の録音：Versilian Studios の VSCO 2 CE と VCSL（CC0）。楽譜の記号：Bravura（SIL OFL 1.1）。書体：しっぽり明朝、Zen角ゴシック New（SIL OFL 1.1）。MP3の書き出し：lamejs（LGPL）。書体と lamejs は、Google Fonts と cdnjs から読み込みます。</p></details>
+  <button class="go" data-shut>閉じる</button>
+</dialog>
+<dialog id="gift" class="card" aria-label="保存と投稿"><h2></h2><p></p><button id="send" class="go"></button><button id="keepit">この機器に保存する</button><button class="quiet" data-shut>閉じる</button></dialog>
+<dialog id="outside" class="card" aria-label="ブラウザで開く"><h2>ブラウザで開くと、保存できます</h2><p></p><button id="hop" class="go">ブラウザで開く</button><button id="copy">リンクをコピー</button><button class="quiet" data-shut>このまま遊ぶ</button></dialog>
+<script src="glyphs.js?v=73131872"></script><script src="extract.js?v=73131872"></script><script src="score.js?v=73131872"></script><script src="gl.js?v=73131872"></script><script src="melt.js?v=73131872"></script><script src="metal.js?v=73131872"></script><script src="band.js?v=73131872"></script><script src="sound.js?v=73131872"></script><script src="arrange.js?v=73131872"></script><script src="piece.js?v=73131872"></script><script src="mend.js?v=73131872"></script><script src="save.js?v=73131872"></script><script src="video.js?v=73131872"></script><script src="shelf.js?v=73131872"></script><script src="samples.js?v=73131872"></script><script src="app.js?v=73131872"></script>
+<script src="old.js?v=73131872"></script>
+</body>
+</html>
